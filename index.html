@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Grade 8 Unit 4 Exam</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif']
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#0070f3',
+                            bright: '#00f0ff',
+                            dark: '#0a0f1c',
+                            panel: '#111827'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Custom futuristic scrollbar and inputs */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #0070f3; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Bright blue outline constraint */
+        .blue-outline {
+            border: 2px solid #00f0ff !important;
+            outline: none !important;
+            transition: all 0.3s ease;
+        }
+        .blue-outline:focus {
+            box-shadow: 0 0 10px #00f0ff, inset 0 0 5px #00f0ff !important;
+        }
+
+        /* Styling the calendar icon */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            border-radius: 4px;
+            filter: invert(0.5) sepia(1) saturate(5) hue-rotate(175deg); /* Make it visible and blue-ish */
+            width: 20px;
+            height: 20px;
+        }
+        
+        .activity-section { display: none; }
+        .activity-section.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .correct-bg { background-color: rgba(16, 185, 129, 0.2) !important; border-color: #10b981 !important; }
+        .wrong-bg { background-color: rgba(239, 68, 68, 0.2) !important; border-color: #ef4444 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-brand-dark text-gray-900 dark:text-gray-100 min-h-screen flex flex-col font-sans transition-colors duration-300">
+
+    <header class="sticky top-0 z-50 glass-panel dark:bg-brand-panel/80 bg-white/80 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-graduation-cap text-3xl text-brand-bright"></i>
+                <h1 class="text-xl md:text-2xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-bright">
+                    Mr. Rocha’s English Class: Grade 8 Unit 4 Exam
+                </h1>
+            </div>
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition" title="Toggle Dark/Light Mode">
+                <i id="theme-icon" class="fa-solid fa-moon text-xl text-brand-bright"></i>
+            </button>
+        </div>
+        
+        <!-- User Info Bar -->
+        <div class="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-brand-panel p-3">
+            <div class="max-w-6xl mx-auto flex flex-wrap gap-4 items-center">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-xs uppercase tracking-wider text-gray-500 mb-1">Student Name</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-brand-bright"></i>
+                        <input type="text" id="studentName" placeholder="Enter your full name" class="w-full bg-white dark:bg-gray-800 rounded py-2 pl-10 pr-3 blue-outline">
+                    </div>
+                </div>
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-xs uppercase tracking-wider text-gray-500 mb-1">Exam Date</label>
+                    <div class="relative">
+                        <input type="date" id="examDate" class="w-full bg-white dark:bg-gray-800 rounded py-2 px-3 blue-outline">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-300 dark:bg-gray-800 h-2">
+            <div id="progressBar" class="bg-gradient-to-r from-brand-blue to-brand-bright h-2 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto w-full p-4 md:p-6 lg:p-8 flex flex-col gap-6">
+        
+        <div id="activitiesContainer" class="glass-panel dark:bg-brand-panel bg-white p-6 md:p-8 rounded-xl shadow-xl">
+            
+            <!-- Global Media (Audio & Image provided once for sections that need them) -->
+            <div id="globalMedia" class="mb-8 p-4 border border-brand-bright rounded-lg bg-gray-50 dark:bg-gray-800/50 hidden">
+                <h3 class="font-bold mb-2"><i class="fa-solid fa-photo-film text-brand-bright mr-2"></i>Reference Material</h3>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                        <img src="image1.jpg" onerror="this.src='https://placehold.co/800x400/0a0f1c/00f0ff?text=Grade+8+Unit+4+Exam+Image'" alt="Exam Reference" class="w-full h-auto rounded-md object-cover border border-gray-600">
+                    </div>
+                    <div class="flex-1 flex flex-col justify-center">
+                        <p class="text-sm mb-2 text-gray-400">Audio Track (Activities 1 & 2):</p>
+                        <audio controls class="w-full rounded blue-outline">
+                            <source src="audio1.mp3" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                </div>
+            </div>
+
+            <div id="act1" class="activity-section active" data-category="listening">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 1: Listening Part 1</h2>
+                <p class="mb-4 text-lg">Listen and check the <strong>seven (7)</strong> things that the two teenagers talk about. <br>
+                <span class="text-sm text-brand-bright"><i class="fa-solid fa-circle-info"></i> Note: Correct answers gain +1 point, incorrect answers deduct -1 point.</span></p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="act1-options">
+                    <!-- Checkboxes generated by JS -->
+                </div>
+                
+                <div class="mt-6">
+                    <button onclick="checkActivity(1)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback1" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act2" class="activity-section" data-category="listening">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 2: Listening Part 2</h2>
+                <p class="mb-4">Listen again and complete the sentences with words from the list. You do not need all the words.</p>
+                <div class="p-4 bg-gray-100 dark:bg-gray-800 rounded blue-outline mb-6 text-center font-mono font-semibold tracking-wide flex flex-wrap justify-center gap-4">
+                    <span>children</span> • <span>choice</span> • <span>criminals</span> • <span>desperation</span> • <span>excitement</span> • <span>explained</span> • <span>fair</span> • <span>fine</span> • <span>judges</span> • <span>persuade</span> • <span>refused</span> • <span>rich</span> • <span>sick</span>
+                </div>
+                
+                <div class="space-y-4 text-lg" id="act2-questions">
+                    <!-- JS generated blanks -->
+                </div>
+                
+                <div class="mt-6">
+                    <button onclick="checkActivity(2)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback2" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act3" class="activity-section" data-category="reading">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 3: Reading Part 1</h2>
+                
+                <!-- Translation Tool -->
+                <div class="mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-800 blue-outline flex flex-col md:flex-row items-center gap-4">
+                    <div class="font-bold flex items-center gap-2 text-brand-bright">
+                        <i class="fa-solid fa-language text-2xl"></i> Translation Tool
+                    </div>
+                    <input type="text" id="translateInput" placeholder="Type word to translate to Spanish..." class="flex-grow bg-white dark:bg-gray-900 rounded p-2 blue-outline">
+                    <button onclick="translateWord()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded transition">Translate</button>
+                    <div id="translateResult" class="font-bold text-brand-bright min-w-[150px] text-center"></div>
+                </div>
+
+                <p class="mb-4">Read the article quickly. Choose the best summary (1–7) for each paragraph (A–G).<br>
+                <span class="text-sm text-brand-bright"><i class="fa-solid fa-circle-info"></i> Correct: +1, Incorrect: -1</span></p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Text Side -->
+                    <div class="prose dark:prose-invert max-w-none text-sm bg-white dark:bg-gray-800 p-4 rounded border border-gray-300 dark:border-gray-700 h-96 overflow-y-auto" id="reading-text-1">
+                        <h3 class="text-xl font-bold mb-2">A teen deterrent?</h3>
+                        <p><strong>A</strong> There is a sound that can only be heard by young people. It is so high that people over the age of 25 cannot hear it at all. However, for teenagers, it’s one of the most annoying sounds in the world.</p>
+                        <p><strong>B</strong> Recently, in the UK, a special device has been invented – an alarm that uses this special sound. The makers claim that it can deter young criminals. In many cities around the UK, it’s common to see bored teenagers hanging out near stores or in parks. Most don’t get into any trouble. But some end up committing crimes, like fighting other people, painting graffiti on walls, or breaking windows. The alarm is designed to make these teenagers want to go away.</p>
+                        <p><strong>C</strong> The person who invented the alarm, Howard Stapleton, said that he had had the idea when his 17-year-old daughter went into a store and a group of other teenagers outside were very rude to her. He tested different sounds and found out that teenagers could be made to go away from an area if they heard a special type of noise.</p>
+                        <p><strong>D</strong> Other people in the area have started using these sound alarms. Thousands of stores across the UK have now installed them. Many people have been very happy with the results. They explained that the number of crimes had gone down and their areas had ended up safer and nicer to live in.</p>
+                        <p><strong>E</strong> However, there are problems with the alarm. Perhaps the biggest is that the sound deters everyone under the age of 25 – not just criminals. For example, it can make very young children feel sick. Some mothers have said that it had made their children cry, and they couldn’t play outside any more.</p>
+                        <p><strong>F</strong> Other people think that the alarms are a very bad idea because they create areas where it is not possible for young people to go to and spend time in. Not all teenagers are criminals, but the alarm treats them as if they are.</p>
+                        <p><strong>G</strong> Other teenagers have turned the special alarm into an advantage. They have made it into a special ringtone for their cell phones. Because only young people can hear it, they can now get text messages or phone calls in class without their teachers hearing anything at all!</p>
+                    </div>
+
+                    <!-- Question Side -->
+                    <div>
+                        <div class="bg-gray-100 dark:bg-gray-800 p-4 rounded mb-4 text-sm font-semibold">
+                            Summaries: <br>
+                            1. These alarms have had a positive effect.<br>
+                            2. Some teenagers are using the special sound in a new way.<br>
+                            3. There is a special noise that teenagers don’t like.<br>
+                            4. The alarms punish good teenagers as well as bad teenagers.<br>
+                            5. How someone had the idea to create the alarm.<br>
+                            6. There is an alarm that makes teenagers want to leave a place.<br>
+                            7. Some parents are upset with the alarm.
+                        </div>
+                        <div class="space-y-3" id="act3-questions">
+                            <!-- JS Generated matching -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(3)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback3" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act4" class="activity-section" data-category="reading">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 4: Reading Part 2</h2>
+                <div class="mb-4">
+                    <button onclick="toggleReadingText()" class="bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded shadow transition mb-2">
+                        <i class="fa-solid fa-eye"></i> Show/Hide Text "A teen deterrent?"
+                    </button>
+                    <div id="collapsibleText" class="hidden prose dark:prose-invert max-w-none text-sm bg-white dark:bg-gray-800 p-4 rounded border border-gray-300 dark:border-gray-700 h-64 overflow-y-auto mb-4">
+                        <!-- Same text as Act 3, copied via JS on load for DRY -->
+                    </div>
+                </div>
+
+                <p class="mb-4 text-lg">Read the article again. Mark the sentences T (true), F (false), or DS (the article doesn’t say).</p>
+                <div class="space-y-4" id="act4-questions">
+                    <!-- JS Generated T/F/DS -->
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(4)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback4" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act5" class="activity-section" data-category="writing">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 5: Writing</h2>
+                <div class="bg-brand-dark text-white p-4 rounded-lg mb-4 blue-outline relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 opacity-10 text-9xl"><i class="fa-solid fa-pen-nib"></i></div>
+                    <p class="relative z-10 text-lg">Write a newspaper article (around <strong>150–180 words</strong>) about a real or fictional crime that happened recently in your area.</p>
+                    <ul class="list-disc ml-6 mt-2 text-brand-bright relative z-10">
+                        <li>What happened?</li>
+                        <li>When did the crime happen?</li>
+                        <li>Who committed the crime?</li>
+                        <li>What was the punishment?</li>
+                    </ul>
+                    <p class="mt-2 text-sm text-gray-300 relative z-10"><em>Scoring (20 points): Checked automatically for length, spelling, capitalization, punctuation, and syntax structure. Points deducted for mistakes.</em></p>
+                </div>
+                
+                <textarea id="writingArea" rows="10" class="w-full bg-white dark:bg-gray-800 rounded p-4 blue-outline text-lg font-serif resize-y" placeholder="Start typing your article here..."></textarea>
+                <div class="text-right text-sm text-gray-500 mt-1">Word count: <span id="wordCount">0</span>/180</div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(5)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback5" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act6" class="activity-section" data-category="vocabulary">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 6: Vocabulary Part 1</h2>
+                <p class="mb-6 text-lg">Match the words (1-5) with the definitions (a-e).</p>
+                
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="flex-1 space-y-4" id="act6-questions">
+                        <!-- JS Gen -->
+                    </div>
+                    <div class="flex-1 bg-gray-100 dark:bg-gray-800 p-4 rounded blue-outline flex flex-col justify-center">
+                        <ul class="space-y-3 font-medium">
+                            <li><strong>a</strong> a person who illegally catches or shoots animals</li>
+                            <li><strong>b</strong> a person who breaks into houses and steals things</li>
+                            <li><strong>c</strong> a person who tricks someone into giving them money</li>
+                            <li><strong>d</strong> a person who steals from shops</li>
+                            <li><strong>e</strong> a person who steals things from people’s purses or pockets</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(6)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback6" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act7" class="activity-section" data-category="vocabulary">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 7: Vocabulary Part 2</h2>
+                <p class="mb-4">Complete the sentences with the words in the list.</p>
+                <div class="p-4 bg-gray-100 dark:bg-gray-800 rounded blue-outline mb-6 text-center font-mono font-bold tracking-wider text-brand-bright text-lg">
+                    committed | broke | prison | trouble | fine
+                </div>
+
+                <div class="space-y-5 text-lg" id="act7-questions">
+                    <!-- JS gen -->
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(7)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback7" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act8" class="activity-section" data-category="vocabulary">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 8: Vocabulary Part 3</h2>
+                <p class="mb-6 text-lg">Select the best verbs to report these statements.<br><span class="text-sm text-brand-bright">(2 points each)</span></p>
+
+                <div class="space-y-6" id="act8-questions">
+                    <!-- JS Gen -->
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(8)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback8" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act9" class="activity-section" data-category="grammar">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 9: Grammar Part 1</h2>
+                <p class="mb-6 text-lg">Complete the sentences. Transform direct speech into reported speech.<br><span class="text-sm text-brand-bright">(2 points each)</span></p>
+
+                <div class="space-y-6" id="act9-questions">
+                    <!-- JS Gen -->
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(9)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback9" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act10" class="activity-section" data-category="grammar">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 10: Grammar Part 2</h2>
+                <p class="mb-6 text-lg">Put the words in the correct order to make sentences.</p>
+
+                <div class="space-y-6" id="act10-questions">
+                    <!-- JS Gen -->
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(10)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback10" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
+            <div id="act11" class="activity-section" data-category="grammar">
+                <h2 class="text-2xl font-bold mb-4 border-b border-brand-bright pb-2">Activity 11: Grammar Part 3</h2>
+                <p class="mb-6 text-lg">Complete the reported questions, requests and commands.<br><span class="text-sm text-brand-bright">(2 points each)</span></p>
+
+                <div class="space-y-6" id="act11-questions">
+                    <!-- JS Gen -->
+                </div>
+
+                <div class="mt-6">
+                    <button onclick="checkActivity(11)" class="check-btn bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_15px_rgba(0,112,243,0.5)] transition">Check Answers</button>
+                    <div id="feedback11" class="mt-4 hidden"></div>
+                </div>
+            </div>
+            
+            <div id="resultsScreen" class="activity-section">
+                <h2 class="text-4xl font-display font-bold mb-6 text-center text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-bright">Exam Results</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="glass-panel p-6 rounded-xl text-center shadow-[0_0_20px_rgba(0,240,255,0.2)] border border-brand-bright">
+                        <p class="text-gray-400 uppercase tracking-widest text-sm font-bold mb-2">Total Score</p>
+                        <p class="text-5xl font-display font-bold text-white"><span id="finalScoreDisplay">0</span><span class="text-2xl text-gray-500">/98</span></p>
+                        <p id="finalGradeText" class="mt-2 text-lg font-semibold"></p>
+                    </div>
+                    
+                    <div class="col-span-1 md:col-span-2 glass-panel p-4 rounded-xl flex items-center justify-center">
+                         <div class="w-full max-w-md h-64">
+                             <canvas id="radarChart"></canvas>
+                         </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800/50 p-6 rounded-xl blue-outline mb-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-robot text-brand-bright"></i> AI Analysis & Recommendations</h3>
+                    <ul id="recommendationsList" class="space-y-3 list-none">
+                        <!-- JS Gen -->
+                    </ul>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="reviewMode()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded shadow transition text-lg border border-gray-500">
+                        <i class="fa-solid fa-backward-step mr-2"></i> Review Your Answers
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="bottomNav" class="glass-panel dark:bg-brand-panel bg-white p-4 rounded-xl flex justify-between items-center shadow-lg">
+            <button id="btnPrev" onclick="navigate(-1)" class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-6 rounded transition invisible shadow-sm">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Previous
+            </button>
+            <span id="navIndicator" class="font-bold text-gray-500 dark:text-gray-400">Activity 1 / 11</span>
+            <button id="btnNext" onclick="navigate(1)" class="bg-brand-blue hover:bg-brand-bright hover:text-black text-white font-bold py-2 px-6 rounded shadow-[0_0_10px_rgba(0,112,243,0.5)] transition">
+                Next <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+            <button id="btnSubmit" onclick="submitExam()" class="hidden bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-8 rounded shadow-[0_0_15px_rgba(16,185,129,0.5)] transition">
+                <i class="fa-solid fa-flag-checkered mr-2"></i> SUBMIT EXAM
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal Message Box (Replacing alert) -->
+    <div id="msgModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] hidden backdrop-blur-sm">
+        <div class="bg-white dark:bg-brand-panel p-6 rounded-xl border-2 border-brand-bright max-w-md w-full text-center shadow-[0_0_30px_rgba(0,240,255,0.3)]">
+            <i class="fa-solid fa-circle-exclamation text-4xl text-brand-bright mb-4"></i>
+            <h3 id="msgTitle" class="text-xl font-bold mb-2">Notice</h3>
+            <p id="msgText" class="mb-6 text-gray-600 dark:text-gray-300"></p>
+            <button onclick="closeModal()" class="bg-brand-blue text-white px-6 py-2 rounded hover:bg-brand-bright hover:text-black transition">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let currentActivity = 1;
+        const totalActivities = 11;
+        let isReviewMode = false;
+        let radarChartInstance = null;
+        
+        // Define Activity Data, Correct Answers, Points, and Explanations
+        const examData = {
+            1: {
+                category: 'listening', checked: false, points: 0, maxPoints: 7, 
+                options: [
+                    { id: 1, text: "committing crimes" }, { id: 2, text: "punishments for crimes", correct: true },
+                    { id: 3, text: "the most serious types of crime" }, { id: 4, text: "stealing items from a store", correct: true },
+                    { id: 5, text: "why shoplifting is not a serious crime" }, { id: 6, text: "why people might steal things they don’t need", correct: true },
+                    { id: 7, text: "not behaving correctly during an exam", correct: true }, { id: 8, text: "the reasons why some people might cheat", correct: true },
+                    { id: 9, text: "offering people help", correct: true }, { id: 10, text: "why cheating can make people sick" },
+                    { id: 11, text: "why cheating is not the right thing to do", correct: true }, { id: 12, text: "why it is usually OK to commit a crime" }
+                ],
+                explanation: "The audio focuses on punishments, shoplifting, stealing unneeded items, exam behavior, reasons for cheating, offering help, and why cheating is wrong."
+            },
+            2: {
+                category: 'listening', checked: false, points: 0, maxPoints: 8,
+                answers: [
+                    { q: "Adam thinks criminals should pay a [blank] or go to prison.", a: "fine", exp: "A fine is a financial penalty mentioned in the audio." },
+                    { q: "Carol says that some people might shoplift because of their [blank].", a: "children", exp: "Parents in desperation might steal for their children." },
+                    { q: "Adam replies that even [blank] people steal things.", a: "rich", exp: "Not just the poor steal; wealthy people do it too." },
+                    { q: "This is because they get a feeling of [blank].", a: "excitement", exp: "The thrill or excitement is a common motivator." },
+                    { q: "Carol says that if someone is [blank], they can’t study as much as other students.", a: "sick", exp: "Illness prevents studying." },
+                    { q: "Other students wanted to [blank] her that this meant it was OK to cheat.", a: "persuade", exp: "They tried to convince or persuade her." },
+                    { q: "Adam thinks that someone who needed to cheat on an exam should have [blank] their situation.", a: "explained", exp: "Communication is better than cheating." },
+                    { q: "He also thinks that some people commit crimes because there is no [blank].", a: "choice", exp: "Desperation leaves them with no choice." }
+                ]
+            },
+            3: {
+                category: 'reading', checked: false, points: 0, maxPoints: 7,
+                answers: [
+                    { q: "Paragraph A summary:", a: "3", exp: "Paragraph A introduces a special high-pitched noise that annoys teenagers." },
+                    { q: "Paragraph B summary:", a: "6", exp: "Paragraph B introduces the alarm device designed to make teenagers leave an area." },
+                    { q: "Paragraph C summary:", a: "5", exp: "Paragraph C explains Howard Stapleton's origin story for inventing the alarm." },
+                    { q: "Paragraph D summary:", a: "1", exp: "Paragraph D discusses the positive results and crime reduction after installing the alarms." },
+                    { q: "Paragraph E summary:", a: "7", exp: "Paragraph E explains mothers' complaints about it hurting young children." },
+                    { q: "Paragraph F summary:", a: "4", exp: "Paragraph F argues the alarm treats all teenagers as criminals, punishing the good ones." },
+                    { q: "Paragraph G summary:", a: "2", exp: "Paragraph G shows teenagers turning the sound into a stealth ringtone." }
+                ],
+                options: ["1","2","3","4","5","6","7"]
+            },
+            4: {
+                category: 'reading', checked: false, points: 0, maxPoints: 8,
+                answers: [
+                    { q: "Teenagers can hear more than people over the age of 25.", a: "T", exp: "Para A says they can hear this high sound that older people cannot." },
+                    { q: "In the UK, most crimes are committed by teenagers.", a: "DS", exp: "The text says some teenagers commit crimes, but doesn't say they commit *most* crimes." },
+                    { q: "The person who invented the alarm had a daughter who was a criminal.", a: "F", exp: "His daughter was the victim of rude teenagers outside a store." },
+                    { q: "The alarm became popular in the UK, and people said it was a good idea.", a: "T", exp: "Para D says thousands installed it and were very happy with results." },
+                    { q: "The alarm isn’t popular in other countries.", a: "DS", exp: "The article focuses on the UK and mentions nothing about other countries." },
+                    { q: "The alarm only deters teenagers.", a: "F", exp: "Para E explicitly states it deters *everyone* under 25, including babies." },
+                    { q: "The alarm isn’t fair because it doesn’t make a difference between good and bad teenagers.", a: "T", exp: "Para F confirms it treats all teens as criminals." },
+                    { q: "Teenagers are now using the alarm to make their teachers go away.", a: "F", exp: "They use it as a ringtone so teachers can't hear their phones ringing." }
+                ]
+            },
+            5: {
+                category: 'writing', checked: false, points: 0, maxPoints: 20
+            },
+            6: {
+                category: 'vocabulary', checked: false, points: 0, maxPoints: 5,
+                answers: [
+                    { q: "1 con artist", a: "c", exp: "A con artist uses deception to trick money out of people." },
+                    { q: "2 poacher", a: "a", exp: "Poachers hunt or catch animals illegally." },
+                    { q: "3 pickpocket", a: "e", exp: "A pickpocket steals directly from pockets or purses." },
+                    { q: "4 burglar", a: "b", exp: "Burglars illegally enter buildings to steal." },
+                    { q: "5 shoplifter", a: "d", exp: "Shoplifters steal merchandise from a retail store." }
+                ]
+            },
+            7: {
+                category: 'vocabulary', checked: false, points: 0, maxPoints: 5,
+                answers: [
+                    { q: "I got a [blank] of $100 for throwing litter in the park.", a: "fine", exp: "A fine is a monetary penalty." },
+                    { q: "She has never [blank] a crime in her life.", a: "committed", exp: "You 'commit' a crime." },
+                    { q: "You will be sent to [blank] if you get caught by the police.", a: "prison", exp: "Prison is where convicted criminals are sent." },
+                    { q: "I don’t want to get into any [blank].", a: "trouble", exp: "Getting into trouble refers to facing difficulties or punishment." },
+                    { q: "The police think the burglar [blank] in through the back door.", a: "broke", exp: "Burglars 'break in'." }
+                ]
+            },
+            8: {
+                category: 'vocabulary', checked: false, points: 0, maxPoints: 10, // 2 pts each
+                answers: [
+                    { q: "“You should go and see that movie – it’s great.”", opts: ["refuse", "recommend"], a: "recommend", exp: "Suggesting a movie is a recommendation." },
+                    { q: "“Would you like to come to the beach with us this afternoon?”", opts: ["persuade", "invite"], a: "invite", exp: "Asking someone to join you is an invitation." },
+                    { q: "“No, I won’t tell you the answer.”", opts: ["refuse", "explain"], a: "refuse", exp: "Saying 'No, I won't' is a refusal." },
+                    { q: "“According to experts, this new system will reduce crime by 50%.”", opts: ["encourage", "claim"], a: "claim", exp: "Stating a fact without absolute proof is a claim." },
+                    { q: "“You should do it because it’ll save you lots of time.”", opts: ["agree", "persuade"], a: "persuade", exp: "Giving reasons to convince someone is persuasion." }
+                ]
+            },
+            9: {
+                category: 'grammar', checked: false, points: 0, maxPoints: 10, // 2 pts each
+                answers: [
+                    { q: "“I think all murderers should go to prison...” -> He said he [blank] all murderers...", a: "thought", exp: "'think' shifts to past tense 'thought'." },
+                    { q: "“They didn’t phone me.” -> She said they [blank] her.", a: "hadn't phoned", exp: "Past simple shifts to past perfect 'had not phoned'." },
+                    { q: "“I’ll call the police.” -> He said he [blank] the police.", a: "would call", exp: "'will' shifts to 'would'." },
+                    { q: "“We can’t arrest him...” -> They said they [blank] him...", a: "couldn't arrest", exp: "'can't' shifts to 'couldn't'." },
+                    { q: "“You’re going to get into trouble.” -> He said I [blank] into trouble.", a: "was going to get", exp: "'are going' shifts to 'was going'." }
+                ]
+            },
+            10: {
+                category: 'grammar', checked: false, points: 0, maxPoints: 5,
+                answers: [
+                    { words: ["claimed", "the victims", "he", "hadn't", "He", "murdered"], a: "He claimed he hadn't murdered the victims.", exp: "Subject + reporting verb + subject + verb + object." },
+                    { words: ["her", "to go", "Her teacher", "to college", "encouraged"], a: "Her teacher encouraged her to go to college.", exp: "Subject + reporting verb + object + infinitive." },
+                    { words: ["you", "I", "not to", "told", "too long", "stay out"], a: "I told you not to stay out too long.", exp: "Negative command structure: reporting verb + object + not to + verb." },
+                    { words: ["us", "They", "if", "worried", "we", "about", "were", "crime", "asked"], a: "They asked us if we were worried about crime.", exp: "Reported Yes/No question structure." },
+                    { words: ["agreed", "it", "We all", "a fantastic", "had been", "vacation"], a: "We all agreed it had been a fantastic vacation.", exp: "Subject + reporting verb + reported statement." }
+                ]
+            },
+            11: {
+                category: 'grammar', checked: false, points: 0, maxPoints: 10, // 2 pts each
+                answers: [
+                    { q: "“When are you going out?” -> He asked me [blank].", a: "when I was going out", exp: "Question word + subject + verb (shifted to past continuous)." },
+                    { q: "“What time did you leave the office?” -> The police officer asked her [blank].", a: "what time she had left the office", exp: "Past simple shifts to past perfect." },
+                    { q: "“Have you heard about the burglary?” -> She asked him [blank].", a: "if he had heard about the burglary", exp: "Yes/No question uses 'if', present perfect shifts to past perfect." },
+                    { q: "“Don’t forget to lock all the doors!” -> We told them [blank].", a: "not to forget to lock all the doors", exp: "Negative imperative uses 'not to + verb'." },
+                    { q: "“What were you doing when you heard the explosion?” -> She asked me [blank].", a: "what I had been doing when I heard the explosion", exp: "Past continuous shifts to past perfect continuous. Past simple usually remains." }
+                ]
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateActivity1();
+            generateActivity2();
+            generateActivity3();
+            generateActivity4();
+            copyReadingText();
+            generateActivity6();
+            generateActivity7();
+            generateActivity8();
+            generateActivity9();
+            generateActivity10();
+            generateActivity11();
+            
+            // Setup textarea word count listener
+            document.getElementById('writingArea').addEventListener('input', function() {
+                let text = this.value.trim();
+                let count = text ? text.split(/\s+/).length : 0;
+                document.getElementById('wordCount').innerText = count;
+                if(count >= 150 && count <= 180) {
+                    document.getElementById('wordCount').className = "text-green-500 font-bold";
+                } else {
+                    document.getElementById('wordCount').className = "text-red-500";
+                }
+            });
+
+            // Make sure media section is only shown on activity 1 and 2
+            updateMediaVisibility();
+        });
+
+        function generateActivity1() {
+            const container = document.getElementById('act1-options');
+            examData[1].options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = "flex items-center p-3 rounded glass-panel blue-outline mb-2 hover:bg-gray-200 dark:hover:bg-gray-800 transition cursor-pointer";
+                div.innerHTML = `
+                    <input type="checkbox" id="a1_o${opt.id}" value="${opt.id}" class="w-5 h-5 text-brand-blue rounded border-gray-300 focus:ring-brand-bright mr-3 cursor-pointer">
+                    <label for="a1_o${opt.id}" class="w-full cursor-pointer text-lg">${opt.id}. ${opt.text}</label>
+                `;
+                // Allow clicking whole div to toggle
+                div.addEventListener('click', (e) => {
+                    if(e.target.tagName !== 'INPUT' && !examData[1].checked) {
+                        const cb = document.getElementById(`a1_o${opt.id}`);
+                        cb.checked = !cb.checked;
+                    }
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function generateActivity2() {
+            const container = document.getElementById('act2-questions');
+            examData[2].answers.forEach((item, index) => {
+                const parts = item.q.split('[blank]');
+                const div = document.createElement('div');
+                div.className = "flex items-center flex-wrap gap-2 p-2";
+                div.innerHTML = `
+                    <span class="font-bold mr-2">${index + 1}.</span> 
+                    <span>${parts[0]}</span>
+                    <input type="text" id="a2_q${index}" class="bg-white dark:bg-gray-900 border-b-2 border-brand-bright px-2 py-1 w-32 text-center text-brand-bright font-bold outline-none focus:bg-gray-200 dark:focus:bg-gray-800 transition" autocomplete="off">
+                    <span>${parts[1]}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function generateActivity3() {
+            const container = document.getElementById('act3-questions');
+            const paras = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+            paras.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 glass-panel blue-outline rounded";
+                div.innerHTML = `
+                    <span class="font-bold text-lg">Paragraph ${p}</span>
+                    <select id="a3_q${index}" class="bg-white dark:bg-gray-900 border-2 border-brand-bright rounded px-4 py-2 font-bold cursor-pointer">
+                        <option value="">--</option>
+                        ${[1,2,3,4,5,6,7].map(num => `<option value="${num}">${num}</option>`).join('')}
+                    </select>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function generateActivity4() {
+            const container = document.getElementById('act4-questions');
+            examData[4].answers.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "p-3 glass-panel blue-outline rounded flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3";
+                div.innerHTML = `
+                    <div class="flex-grow"><span class="font-bold mr-2">${index + 1}.</span> ${item.q}</div>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="a4_q${index}" value="T" class="w-4 h-4 text-brand-blue"> T</label>
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="a4_q${index}" value="F" class="w-4 h-4 text-brand-blue"> F</label>
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="a4_q${index}" value="DS" class="w-4 h-4 text-brand-blue"> DS</label>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function copyReadingText() {
+            document.getElementById('collapsibleText').innerHTML = document.getElementById('reading-text-1').innerHTML;
+        }
+
+        function toggleReadingText() {
+            const el = document.getElementById('collapsibleText');
+            el.classList.toggle('hidden');
+        }
+
+        // Translation API fetch
+        async function translateWord() {
+            const word = document.getElementById('translateInput').value.trim();
+            if(!word) return;
+            const resEl = document.getElementById('translateResult');
+            resEl.innerText = "Translating...";
+            try {
+                // Using memory translation api, free and open.
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|es`);
+                const data = await res.json();
+                resEl.innerText = data.responseData.translatedText;
+            } catch (err) {
+                resEl.innerText = "Error. Try again.";
+            }
+        }
+
+        function generateActivity6() {
+            const container = document.getElementById('act6-questions');
+            examData[6].answers.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center bg-white dark:bg-gray-900 p-3 rounded blue-outline";
+                div.innerHTML = `
+                    <span class="font-bold text-lg">${item.q}</span>
+                    <select id="a6_q${index}" class="bg-gray-100 dark:bg-gray-800 border border-brand-bright rounded p-1 cursor-pointer">
+                        <option value="">-</option>
+                        ${['a','b','c','d','e'].map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function generateActivity7() {
+            const container = document.getElementById('act7-questions');
+            examData[7].answers.forEach((item, index) => {
+                const parts = item.q.split('[blank]');
+                const div = document.createElement('div');
+                div.className = "flex flex-wrap items-center gap-2";
+                div.innerHTML = `
+                    <span class="font-bold mr-2">${index + 1}.</span> 
+                    <span>${parts[0]}</span>
+                    <input type="text" id="a7_q${index}" class="bg-white dark:bg-gray-900 border-b-2 border-brand-bright px-2 py-1 w-32 text-center font-bold text-brand-bright outline-none" autocomplete="off">
+                    <span>${parts[1]}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function generateActivity8() {
+            const container = document.getElementById('act8-questions');
+            examData[8].answers.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "bg-white dark:bg-gray-800 p-4 rounded blue-outline flex flex-col md:flex-row justify-between items-start md:items-center gap-4";
+                div.innerHTML = `
+                    <div class="text-lg flex-grow"><span class="font-bold mr-2">${index+1}.</span> ${item.q}</div>
+                    <div class="flex gap-4">
+                        <label class="cursor-pointer bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded hover:bg-brand-blue hover:text-white transition border border-gray-400">
+                            <input type="radio" name="a8_q${index}" value="${item.opts[0]}" class="hidden peer">
+                            <span class="peer-checked:text-brand-bright peer-checked:font-bold">${item.opts[0]}</span>
+                        </label>
+                        <label class="cursor-pointer bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded hover:bg-brand-blue hover:text-white transition border border-gray-400">
+                            <input type="radio" name="a8_q${index}" value="${item.opts[1]}" class="hidden peer">
+                            <span class="peer-checked:text-brand-bright peer-checked:font-bold">${item.opts[1]}</span>
+                        </label>
+                    </div>
+                `;
+                // Add simple JS to style the parent label when checked
+                div.querySelectorAll('input[type="radio"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        div.querySelectorAll('label').forEach(l => l.classList.remove('ring-2', 'ring-brand-bright'));
+                        e.target.parentElement.classList.add('ring-2', 'ring-brand-bright');
+                    });
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function generateTextInputs(dataObj, actNum, containerId, fullWidth = false) {
+            const container = document.getElementById(containerId);
+            dataObj.answers.forEach((item, index) => {
+                const parts = item.q ? item.q.split('[blank]') : [];
+                const div = document.createElement('div');
+                div.className = "flex flex-col gap-2 p-3 glass-panel blue-outline rounded";
+                
+                if (item.q) { // Fill in blanks
+                    div.innerHTML = `
+                        <div><span class="font-bold">${index + 1}.</span> ${parts[0]}</div>
+                        <input type="text" id="a${actNum}_q${index}" class="bg-white dark:bg-gray-900 border border-brand-bright rounded p-2 ${fullWidth ? 'w-full' : 'w-1/2'} font-bold outline-none" autocomplete="off">
+                        ${parts[1] ? `<div>${parts[1]}</div>` : ''}
+                    `;
+                } else { // Unscramble (Act 10)
+                    div.innerHTML = `
+                        <div class="text-sm text-gray-500 mb-1 font-mono">${item.words.join(' / ')}</div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">${index + 1}.</span>
+                            <input type="text" id="a${actNum}_q${index}" class="bg-white dark:bg-gray-900 border border-brand-bright rounded p-2 w-full font-bold outline-none" autocomplete="off" placeholder="Type correct sentence...">
+                        </div>
+                    `;
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function generateActivity9() { generateTextInputs(examData[9], 9, 'act9-questions', true); }
+        function generateActivity10() { generateTextInputs(examData[10], 10, 'act10-questions', true); }
+        function generateActivity11() { generateTextInputs(examData[11], 11, 'act11-questions', true); }
+
+        function updateMediaVisibility() {
+            const media = document.getElementById('globalMedia');
+            if (currentActivity === 1 || currentActivity === 2) {
+                media.classList.remove('hidden');
+            } else {
+                media.classList.add('hidden');
+            }
+        }
+
+        function navigate(dir) {
+            // Hide current
+            if (!isReviewMode) document.getElementById(`act${currentActivity}`).classList.remove('active');
+            else if (currentActivity <= 11) document.getElementById(`act${currentActivity}`).classList.remove('active');
+            else document.getElementById('resultsScreen').classList.remove('active');
+
+            currentActivity += dir;
+
+            if (currentActivity < 1) currentActivity = 1;
+            if (currentActivity > 11) {
+                if(!isReviewMode) {
+                    currentActivity = 11;
+                    return;
+                }
+            }
+
+            // Update UI
+            if(currentActivity <= 11) {
+                document.getElementById(`act${currentActivity}`).classList.add('active');
+                document.getElementById('navIndicator').innerText = `Activity ${currentActivity} / 11`;
+                document.getElementById('btnPrev').classList.toggle('invisible', currentActivity === 1);
+                
+                if (currentActivity === 11 && !isReviewMode) {
+                    document.getElementById('btnNext').classList.add('hidden');
+                    document.getElementById('btnSubmit').classList.remove('hidden');
+                } else {
+                    document.getElementById('btnNext').classList.remove('hidden');
+                    document.getElementById('btnSubmit').classList.add('hidden');
+                }
+            } else {
+                // Return to results in review mode
+                document.getElementById('resultsScreen').classList.add('active');
+                document.getElementById('navIndicator').innerText = `Results`;
+                document.getElementById('btnNext').classList.add('hidden');
+            }
+
+            updateMediaVisibility();
+            updateProgressBar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateProgressBar() {
+            const percent = ((currentActivity - 1) / totalActivities) * 100;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            if (document.documentElement.classList.contains('dark')) {
+                icon.className = "fa-solid fa-moon text-xl text-brand-bright";
+            } else {
+                icon.className = "fa-solid fa-sun text-xl text-yellow-500";
+            }
+            if(radarChartInstance) radarChartInstance.update();
+        }
+
+        function showMessage(title, text) {
+            document.getElementById('msgTitle').innerText = title;
+            document.getElementById('msgText').innerText = text;
+            document.getElementById('msgModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('msgModal').classList.add('hidden');
+        }
+
+        function cleanString(str) {
+            return str.toLowerCase().replace(/[.,!?'"’]/g, '').trim();
+        }
+
+        function checkActivity(actNum) {
+            if (examData[actNum].checked) return; // Prevent re-checking
+            
+            let score = 0;
+            let feedbackHtml = `<div class="p-4 rounded border-2 font-bold text-lg mb-4 shadow-md bg-gray-100 dark:bg-gray-800 text-center ">`;
+            let explanationsHtml = `<ul class="text-sm space-y-2 mt-4 text-left">`;
+            
+            const data = examData[actNum];
+
+            // Specific logic per activity
+            if (actNum === 1) {
+                const inputs = document.querySelectorAll(`#act1-options input[type="checkbox"]`);
+                inputs.forEach(input => {
+                    input.disabled = true;
+                    const val = parseInt(input.value);
+                    const isCorrect = data.options.find(o => o.id === val).correct;
+                    if (input.checked) {
+                        if (isCorrect) {
+                            score++;
+                            input.parentElement.classList.add('correct-bg');
+                        } else {
+                            score--;
+                            input.parentElement.classList.add('wrong-bg');
+                        }
+                    } else if (isCorrect) {
+                        // Missed it
+                        input.parentElement.classList.add('border-green-500', 'border-dashed', 'border-2');
+                    }
+                });
+                if (score < 0) score = 0; // Don't go negative on total score
+                explanationsHtml += `<li><i class="fa-solid fa-info-circle text-brand-bright"></i> ${data.explanation}</li>`;
+            } 
+            else if (actNum === 5) {
+                // Writing Logic
+                const text = document.getElementById('writingArea').value;
+                document.getElementById('writingArea').disabled = true;
+                const words = text.trim() ? text.trim().split(/\s+/) : [];
+                score = 20; // Start at max
+                
+                if (words.length < 10) {
+                    score = 0;
+                    explanationsHtml += `<li class="text-red-500">Too short. Barely any text written (-20 points).</li>`;
+                } else {
+                    if (words.length < 150) {
+                        const deduction = Math.min(10, Math.ceil((150 - words.length) / 10));
+                        score -= deduction;
+                        explanationsHtml += `<li class="text-yellow-500">Word count under 150 words (-${deduction} points).</li>`;
+                    }
+                    if (words.length > 200) {
+                        score -= 2;
+                        explanationsHtml += `<li class="text-yellow-500">Word count excessively over limit (-2 points).</li>`;
+                    }
+                    // Simple capitalization check
+                    if (text.length > 0 && text[0] !== text[0].toUpperCase()) {
+                        score -= 1;
+                        explanationsHtml += `<li class="text-red-400">First letter of text not capitalized (-1 point).</li>`;
+                    }
+                    // Check for ending punctuation
+                    if (!/[.!?]$/.test(text.trim())) {
+                        score -= 1;
+                        explanationsHtml += `<li class="text-red-400">Missing ending punctuation (-1 point).</li>`;
+                    }
+                }
+                if(score < 0) score = 0;
+            }
+            else {
+                // Generic logic for text/radio/select matching activities
+                data.answers.forEach((ans, idx) => {
+                    let userVal = "";
+                    let inputEl = null;
+                    
+                    if (actNum === 3 || actNum === 6) {
+                        inputEl = document.getElementById(`a${actNum}_q${idx}`);
+                        userVal = inputEl.value;
+                    } else if (actNum === 4 || actNum === 8) {
+                        inputEl = document.querySelector(`input[name="a${actNum}_q${idx}"]:checked`);
+                        userVal = inputEl ? inputEl.value : "";
+                        // disable all radios in group
+                        document.querySelectorAll(`input[name="a${actNum}_q${idx}"]`).forEach(r => r.disabled = true);
+                    } else {
+                        // text inputs (2, 7, 9, 10, 11)
+                        inputEl = document.getElementById(`a${actNum}_q${idx}`);
+                        userVal = inputEl.value;
+                    }
+
+                    let isCorrect = false;
+                    if (actNum === 3) {
+                        // Special scoring: +1 right, -1 wrong
+                        isCorrect = cleanString(userVal) === cleanString(ans.a);
+                        if (isCorrect) score += 1;
+                        else if (userVal !== "") score -= 1;
+                    } else {
+                        const pts = (actNum === 8 || actNum === 9 || actNum === 11) ? 2 : 1;
+                        isCorrect = cleanString(userVal) === cleanString(ans.a);
+                        if (isCorrect) score += pts;
+                    }
+
+                    // Styling feedback
+                    if(inputEl && inputEl.type !== 'radio') {
+                        inputEl.disabled = true;
+                        if(isCorrect) {
+                            inputEl.classList.add('correct-bg', 'text-green-600', 'dark:text-green-400');
+                        } else {
+                            inputEl.classList.add('wrong-bg', 'text-red-600', 'dark:text-red-400');
+                            inputEl.value = `${userVal} (Correct: ${ans.a})`;
+                            explanationsHtml += `<li class="text-red-500 dark:text-red-400 border-b border-gray-700 pb-1"><strong>Q${idx+1}:</strong> ${ans.exp}</li>`;
+                        }
+                    } else if (actNum === 4 || actNum === 8) {
+                         const parent = document.getElementById(`act${actNum}-questions`).children[idx];
+                         if (isCorrect) {
+                             parent.classList.add('border-green-500', 'border-2');
+                         } else {
+                             parent.classList.add('border-red-500', 'border-2');
+                             explanationsHtml += `<li class="text-red-500 dark:text-red-400 border-b border-gray-700 pb-1"><strong>Q${idx+1}:</strong> ${ans.exp} (Correct: ${ans.a})</li>`;
+                         }
+                    }
+                });
+
+                if (actNum === 3 && score < 0) score = 0; // Prevent negative section total
+            }
+
+            data.points = score;
+            data.checked = true;
+
+            // Hide check button
+            document.querySelector(`#act${actNum} .check-btn`).classList.add('hidden');
+            
+            // Show Feedback
+            explanationsHtml += `</ul>`;
+            let color = score >= (data.maxPoints * 0.7) ? 'border-green-500 text-green-500' : 'border-red-500 text-red-500';
+            feedbackHtml += `<span class="${color}">Score: ${score} / ${data.maxPoints}</span></div>`;
+            
+            const fbContainer = document.getElementById(`feedback${actNum}`);
+            fbContainer.innerHTML = feedbackHtml + (score < data.maxPoints ? explanationsHtml : `<p class="text-green-500 font-bold mt-2"><i class="fa-solid fa-check-circle"></i> Perfect score!</p>`);
+            fbContainer.classList.remove('hidden');
+
+            // Automatically go to next section after a brief pause if not last
+            if(actNum < 11 && !isReviewMode) {
+                 setTimeout(() => { navigate(1); }, 2500);
+            }
+        }
+
+        function submitExam() {
+            // Ensure Name is provided (gentle validation)
+            const sName = document.getElementById('studentName').value;
+            if(!sName) {
+                showMessage("Missing Info", "Please enter your name at the top before submitting.");
+                window.scrollTo(0,0);
+                return;
+            }
+
+            // Auto-check any unchecked activities
+            for(let i=1; i<=11; i++) {
+                if(!examData[i].checked) checkActivity(i);
+            }
+
+            // Calculate totals and categories
+            let totalPoints = 0;
+            let maxTotal = 98; // Calculated max points
+            let categories = {
+                listening: { score: 0, max: 15 }, // Act 1, 2
+                reading: { score: 0, max: 15 },   // Act 3, 4
+                writing: { score: 0, max: 20 },   // Act 5
+                vocabulary: { score: 0, max: 20 },// Act 6, 7, 8
+                grammar: { score: 0, max: 28 }    // Act 9, 10, 11
+            };
+
+            for(let i=1; i<=11; i++) {
+                totalPoints += examData[i].points;
+                categories[examData[i].category].score += examData[i].points;
+            }
+
+            // Hide normal UI, show results
+            document.getElementById('bottomNav').classList.add('hidden');
+            document.getElementById(`act${currentActivity}`).classList.remove('active');
+            document.getElementById('globalMedia').classList.add('hidden');
+            document.getElementById('progressBar').style.width = '100%';
+            
+            const resScreen = document.getElementById('resultsScreen');
+            resScreen.classList.add('active');
+
+            // Populate Results Data
+            animateCounter('finalScoreDisplay', totalPoints);
+            const gradeText = document.getElementById('finalGradeText');
+            const percent = (totalPoints / maxTotal) * 100;
+            if (percent >= 90) { gradeText.innerHTML = "Outstanding <i class='fa-solid fa-star text-yellow-400'></i>"; gradeText.className="mt-2 text-xl font-bold text-green-400"; }
+            else if (percent >= 75) { gradeText.innerHTML = "Good Job <i class='fa-solid fa-thumbs-up text-blue-400'></i>"; gradeText.className="mt-2 text-xl font-bold text-blue-400"; }
+            else if (percent >= 60) { gradeText.innerHTML = "Needs Improvement <i class='fa-solid fa-arrow-trend-up text-yellow-400'></i>"; gradeText.className="mt-2 text-xl font-bold text-yellow-400"; }
+            else { gradeText.innerHTML = "Requires Review <i class='fa-solid fa-book text-red-400'></i>"; gradeText.className="mt-2 text-xl font-bold text-red-400"; }
+
+            generateChart(categories);
+            generateRecommendations(categories, totalPoints, percent);
+        }
+
+        function animateCounter(id, target) {
+            let current = 0;
+            const el = document.getElementById(id);
+            const interval = setInterval(() => {
+                current += Math.ceil(target / 20) || 1;
+                if(current >= target) {
+                    current = target;
+                    clearInterval(interval);
+                }
+                el.innerText = current;
+            }, 50);
+        }
+
+        function generateChart(cats) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            const data = {
+                labels: ['Listening', 'Reading', 'Writing', 'Vocabulary', 'Grammar'],
+                datasets: [{
+                    label: 'Score Percentage',
+                    data: [
+                        (cats.listening.score / cats.listening.max) * 100,
+                        (cats.reading.score / cats.reading.max) * 100,
+                        (cats.writing.score / cats.writing.max) * 100,
+                        (cats.vocabulary.score / cats.vocabulary.max) * 100,
+                        (cats.grammar.score / cats.grammar.max) * 100
+                    ],
+                    backgroundColor: 'rgba(0, 240, 255, 0.2)',
+                    borderColor: '#00f0ff',
+                    pointBackgroundColor: '#0070f3',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#00f0ff',
+                    borderWidth: 2,
+                }]
+            };
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+            const textColor = isDark ? '#fff' : '#333';
+
+            if(radarChartInstance) radarChartInstance.destroy();
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: gridColor },
+                            grid: { color: gridColor },
+                            pointLabels: { color: textColor, font: { size: 14, family: 'Inter' } },
+                            ticks: { min: 0, max: 100, stepSize: 20, display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function generateRecommendations(cats, total, percent) {
+            const list = document.getElementById('recommendationsList');
+            list.innerHTML = "";
+            let recs = [];
+
+            // General rules for recommendations
+            if (percent >= 90) recs.push("Excellent overall retention of Unit 4 concepts. Consider tutoring peers.");
+            else recs.push(`Review the Unit 4 study guide focusing heavily on ${getLowestCategory(cats)}.`);
+
+            // Category specific
+            if ((cats.listening.score / cats.listening.max) < 0.7) {
+                recs.push("Listen to English podcasts or news for 15 minutes daily to improve audio comprehension.");
+                recs.push("Review vocabulary related to crime and punishment to better catch keywords in audio.");
+            } else { recs.push("Great listening skills. Try practicing with accents from different English-speaking regions."); }
+
+            if ((cats.reading.score / cats.reading.max) < 0.7) {
+                recs.push("Practice scanning texts for specific details before reading thoroughly.");
+                recs.push("Use the translation tool less and rely more on context clues for unknown words.");
+            } else { recs.push("Strong reading comprehension. Challenge yourself with higher-level news articles."); }
+
+            if ((cats.writing.score / cats.writing.max) < 0.7) {
+                recs.push("Focus on expanding your vocabulary to meet word count requirements efficiently.");
+            }
+
+            if ((cats.grammar.score / cats.grammar.max) < 0.7) {
+                recs.push("Revisit the rules for Reported Speech (shifting tenses back).");
+                recs.push("Practice transforming direct questions into reported questions (Subject-Verb order).");
+            } else { recs.push("Solid grasp of Reported Speech grammar structures."); }
+
+            if ((cats.vocabulary.score / cats.vocabulary.max) < 0.7) {
+                recs.push("Create flashcards for Unit 4 Crime and Punishment vocabulary (e.g., con artist, poacher).");
+            }
+
+            // Fill to 8 recommendations if needed
+            const generic = [
+                "Schedule a 10-minute review session with Mr. Rocha after class.",
+                "Complete the optional Unit 4 workbook exercises on pages 45-48.",
+                "Form a study group to practice speaking using reported speech.",
+                "Read one short story in English per week to naturally absorb grammar structures."
+            ];
+            while (recs.length < 8) { recs.push(generic.pop()); }
+            
+            // Limit to exactly 8 to meet requirement
+            recs = recs.slice(0, 8);
+
+            recs.forEach((r, i) => {
+                const li = document.createElement('li');
+                li.className = "flex items-start gap-3 border-b border-gray-700 pb-2 last:border-0";
+                li.innerHTML = `<span class="flex-shrink-0 bg-brand-blue text-white rounded-full w-6 h-6 flex items-center justify-center font-bold text-sm mt-0.5">${i+1}</span> <span>${r}</span>`;
+                list.appendChild(li);
+            });
+        }
+
+        function getLowestCategory(cats) {
+            let lowest = 'listening';
+            let lowestP = 1;
+            for(let key in cats) {
+                let p = cats[key].score / cats[key].max;
+                if(p < lowestP) { lowestP = p; lowest = key; }
+            }
+            return lowest;
+        }
+
+        function reviewMode() {
+            isReviewMode = true;
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('bottomNav').classList.remove('hidden');
+            document.getElementById('btnSubmit').classList.add('hidden');
+            
+            currentActivity = 1;
+            document.getElementById(`act1`).classList.add('active');
+            document.getElementById('navIndicator').innerText = `Reviewing: Activity 1 / 11`;
+            document.getElementById('btnPrev').classList.add('invisible');
+            document.getElementById('btnNext').classList.remove('hidden');
+            updateMediaVisibility();
+        }
+
+    </script>
+</body>
+</html>
